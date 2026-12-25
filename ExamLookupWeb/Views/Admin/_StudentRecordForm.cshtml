@@ -1,0 +1,120 @@
+@model ExamLookupWeb.Models.StudentExamRecord
+@{
+    var examTypes = ViewBag.ExamTypes as List<string> ?? ExamLookupWeb.Models.ExamCatalog.ExamTypes;
+}
+
+<div class="row g-4">
+    <!-- Cột 1: Thông tin sinh viên -->
+    <div class="col-12">
+        <h6 class="fw-bold text-primary text-uppercase small mb-3 border-bottom pb-2">1. Thông tin sinh viên & Kỳ thi</h6>
+        <div class="row g-3">
+            <div class="col-12 col-md-4">
+                <label asp-for="StudentCode" class="form-label cfi-label"></label> <span class="text-danger">*</span>
+                <input asp-for="StudentCode" class="form-control cfi-input" placeholder="VD: 2121050001" />
+                <span asp-validation-for="StudentCode" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <label asp-for="FullName" class="form-label cfi-label"></label> <span class="text-danger">*</span>
+                <input asp-for="FullName" class="form-control cfi-input" placeholder="VD: Nguyễn Văn An" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <label asp-for="DateOfBirth" class="form-label cfi-label"></label> <span class="text-danger">*</span>
+                <input asp-for="DateOfBirth" type="date" class="form-control cfi-input" />
+                <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <label asp-for="ClassName" class="form-label cfi-label"></label> <span class="text-danger">*</span>
+                <input asp-for="ClassName" class="form-control cfi-input" placeholder="VD: DCCTCT66A1" />
+                <span asp-validation-for="ClassName" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-8">
+                <label asp-for="ExamType" class="form-label cfi-label"></label> <span class="text-danger">*</span>
+                <select asp-for="ExamType" class="form-select cfi-select">
+                    @foreach (var type in examTypes)
+                    {
+                        <option value="@type">@type</option>
+                    }
+                </select>
+                <span asp-validation-for="ExamType" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột 2: Thông tin Lịch thi -->
+    <div class="col-12">
+        <h6 class="fw-bold text-primary text-uppercase small mb-3 border-bottom pb-2">2. Thông tin Lịch thi</h6>
+        <div class="row g-3">
+            <div class="col-12 col-md-3">
+                <label asp-for="ExamDate" class="form-label cfi-label"></label> <span class="text-danger">*</span>
+                <input asp-for="ExamDate" type="date" class="form-control cfi-input" />
+                <span asp-validation-for="ExamDate" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-3">
+                <label asp-for="ExamShift" class="form-label cfi-label"></label> <span class="text-danger">*</span>
+                <input asp-for="ExamShift" class="form-control cfi-input" placeholder="Ca 1 (07:30 - 09:30)" />
+                <span asp-validation-for="ExamShift" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-3">
+                <label asp-for="ExamRoom" class="form-label cfi-label"></label> <span class="text-danger">*</span>
+                <input asp-for="ExamRoom" class="form-control cfi-input" placeholder="Phòng máy 301 - Nhà C12" />
+                <span asp-validation-for="ExamRoom" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-3">
+                <label asp-for="CandidateNumber" class="form-label cfi-label"></label> <span class="text-danger">*</span>
+                <input asp-for="CandidateNumber" class="form-control cfi-input" placeholder="VD: CFI001" />
+                <span asp-validation-for="CandidateNumber" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <label asp-for="ScheduleStatus" class="form-label cfi-label"></label>
+                <input asp-for="ScheduleStatus" class="form-control cfi-input" placeholder="Đủ điều kiện dự thi / Đã hoàn thành thi" />
+                <span asp-validation-for="ScheduleStatus" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-8">
+                <label asp-for="Note" class="form-label cfi-label"></label>
+                <input asp-for="Note" class="form-control cfi-input" placeholder="Ghi chú nhắc nhở thí sinh..." />
+                <span asp-validation-for="Note" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột 3: Điểm Kết quả thi -->
+    <div class="col-12">
+        <h6 class="fw-bold text-primary text-uppercase small mb-3 border-bottom pb-2">3. Thông tin Kết quả điểm thi</h6>
+
+        <div class="form-check form-switch mb-3">
+            <input asp-for="HasResult" class="form-check-input" type="checkbox" id="hasResultToggle" />
+            <label class="form-check-label fw-semibold" for="hasResultToggle">
+                Đã có điểm kết quả thi (Bỏ chọn nếu kỳ thi chưa diễn ra hoặc đang chờ chấm)
+            </label>
+        </div>
+
+        <div id="scoreInputsSection" class="row g-3">
+            <div class="col-12 col-md-6">
+                <label asp-for="TheoryScore" class="form-label cfi-label"></label>
+                <input asp-for="TheoryScore" type="number" step="0.25" min="0" max="10" class="form-control cfi-input" placeholder="0.0 - 10.0" />
+                <span asp-validation-for="TheoryScore" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="PracticeScore" class="form-label cfi-label"></label>
+                <input asp-for="PracticeScore" type="number" step="0.25" min="0" max="10" class="form-control cfi-input" placeholder="0.0 - 10.0" />
+                <span asp-validation-for="PracticeScore" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <div class="small text-muted">
+                    * Quy tắc tính chuẩn đầu ra: <strong>Tổng điểm = (Lý thuyết + Thực hành) / 2</strong>. Xếp loại <strong>Đạt</strong> khi Tổng điểm &ge; 5.0 và không có môn thành phần nào dưới 4.0.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

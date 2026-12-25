@@ -1,0 +1,48 @@
+@model ExamLookupWeb.Models.StudentExamRecord
+@{
+    ViewData["Title"] = "Thêm bản ghi Lịch thi & Kết quả thi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">Thêm bản ghi Sinh viên dự thi</h3>
+        <p class="text-muted small mb-0">Nhập thông tin sinh viên, lịch thi và điểm thi chuẩn đầu ra CNTT</p>
+    </div>
+    <a asp-controller="Admin" asp-action="Index" class="btn btn-light border rounded-pill px-3">
+        ← Quay lại danh sách
+    </a>
+</div>
+
+<div class="cfi-card p-4">
+    <form asp-controller="Admin" asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+
+        <partial name="_StudentRecordForm" model="Model" />
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-light border rounded-pill px-4">Hủy</a>
+            <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">Lưu bản ghi</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const toggle = document.getElementById('hasResultToggle');
+            const section = document.getElementById('scoreInputsSection');
+            function syncVisibility() {
+                if (toggle && section) {
+                    section.style.opacity = toggle.checked ? '1' : '0.45';
+                    section.querySelectorAll('input').forEach(i => i.disabled = !toggle.checked);
+                }
+            }
+            if (toggle) {
+                toggle.addEventListener('change', syncVisibility);
+                syncVisibility();
+            }
+        })();
+    </script>
+}

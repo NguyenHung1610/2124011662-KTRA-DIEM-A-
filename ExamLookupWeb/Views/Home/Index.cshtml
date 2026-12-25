@@ -1,0 +1,167 @@
+@model ExamLookupWeb.Models.LookupRequestViewModel
+@{
+    ViewData["Title"] = "Tra cứu Kết quả & Lịch thi Chuẩn đầu ra CNTT";
+    var examTypes = ViewBag.ExamTypes as List<string> ?? ExamLookupWeb.Models.ExamCatalog.ExamTypes;
+}
+
+<!-- Hero Banner -->
+<section class="cfi-hero text-center mb-4">
+    <div class="position-relative" style="z-index: 1;">
+        <div class="cfi-hero-badge">CFI</div>
+        <h1 class="cfi-hero-title">HỆ THỐNG TRA CỨU KẾT QUẢ THI CHUẨN ĐẦU RA CNTT</h1>
+        <p class="cfi-hero-subtitle mb-0">
+            Tra cứu lịch thi hoặc kết quả thi bằng mã sinh viên và ngày sinh.
+        </p>
+    </div>
+</section>
+
+<!-- Thẻ Hướng dẫn tra cứu (4 bước chia 2 cột) -->
+<section class="cfi-card mb-4">
+    <div class="cfi-card-header">
+        <h2 class="cfi-section-title">
+            <span class="cfi-section-icon">📘</span>
+            <span>Hướng dẫn tra cứu</span>
+        </h2>
+    </div>
+    <div class="p-4">
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <div class="step-item">
+                    <span class="step-number">01</span>
+                    <p class="step-text">
+                        Chọn thông tin tra cứu <strong>Kết quả thi</strong> hoặc <strong>Lịch thi</strong> tại mục lựa chọn đầu tiên.
+                    </p>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="step-item">
+                    <span class="step-number">02</span>
+                    <p class="step-text">
+                        Chọn <strong>Loại kỳ thi</strong> muốn tra cứu kết quả (mặc định: <em>Chuẩn đầu ra Công nghệ Thông tin</em>).
+                    </p>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="step-item">
+                    <span class="step-number">03</span>
+                    <p class="step-text">
+                        Nhập chính xác các thông tin cá nhân theo yêu cầu gồm <strong>Mã sinh viên</strong> và <strong>Ngày tháng năm sinh</strong>.
+                    </p>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="step-item">
+                    <span class="step-number">04</span>
+                    <p class="step-text">
+                        Nhấn nút <strong>Tra cứu</strong> để hệ thống kiểm tra và hiển thị chi tiết thông tin ngay bên dưới.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Thẻ Thông tin tra cứu (Cổng tra cứu sinh viên) -->
+<section class="cfi-card mb-4">
+    <div class="cfi-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h2 class="cfi-section-title">
+            <span class="cfi-section-icon">🔍</span>
+            <span>Thông tin tra cứu</span>
+        </h2>
+        <span class="small text-muted">Cổng tra cứu trực tuyến dành cho sinh viên</span>
+    </div>
+
+    <div class="p-4">
+        <form id="lookupForm" asp-controller="Home" asp-action="Lookup" method="post" novalidate>
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label for="LookupCategory" class="form-label cfi-label">Bạn muốn tra cứu <span class="text-danger">*</span></label>
+                    <select id="LookupCategory" name="LookupCategory" class="form-select cfi-select">
+                        <option value="Result" selected>Kết quả thi</option>
+                        <option value="Schedule">Lịch thi</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="ExamType" class="form-label cfi-label">Loại kỳ thi <span class="text-danger">*</span></label>
+                    <select id="ExamType" name="ExamType" class="form-select cfi-select">
+                        @foreach (var type in examTypes)
+                        {
+                            <option value="@type">@type</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="StudentCode" class="form-label cfi-label">Mã sinh viên <span class="text-danger">*</span></label>
+                    <input type="text"
+                           id="StudentCode"
+                           name="StudentCode"
+                           class="form-control cfi-input"
+                           placeholder="Ví dụ: 2121050001"
+                           maxlength="20"
+                           autocomplete="off"
+                           required />
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="DateOfBirthInput" class="form-label cfi-label">Ngày tháng năm sinh <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <input type="text"
+                               id="DateOfBirthInput"
+                               name="DateOfBirthInput"
+                               class="form-control cfi-input"
+                               placeholder="dd/mm/yyyy (VD: 15/05/2003)"
+                               autocomplete="off"
+                               required />
+                        <input type="date"
+                               id="dobDatePicker"
+                               class="form-control cfi-input"
+                               style="max-width: 46px; padding-left: 0.55rem; padding-right: 0.55rem;"
+                               title="Chọn từ lịch"
+                               aria-label="Chọn ngày sinh từ lịch" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gợi ý dữ liệu mẫu để test nhanh -->
+            <div class="mt-3 pt-2 d-flex flex-wrap align-items-center gap-2">
+                <span class="small text-muted">Dữ liệu mẫu thử nhanh:</span>
+                <button type="button" class="btn btn-sm btn-light border rounded-pill small js-fill-sample"
+                        data-code="2121050001" data-dob="15/05/2003" data-category="Result">
+                    SV Đạt (2121050001 - 15/05/2003)
+                </button>
+                <button type="button" class="btn btn-sm btn-light border rounded-pill small js-fill-sample"
+                        data-code="2121050003" data-dob="02/11/2003" data-category="Result">
+                    SV Chưa đạt (2121050003 - 02/11/2003)
+                </button>
+                <button type="button" class="btn btn-sm btn-light border rounded-pill small js-fill-sample"
+                        data-code="2221050105" data-dob="25/03/2004" data-category="Schedule">
+                    Lịch thi sắp tới (2221050105 - 25/03/2004)
+                </button>
+            </div>
+
+            <div class="text-center mt-4">
+                <button type="submit" id="btnSubmitLookup" class="btn btn-cfi-lookup">
+                    Tra cứu ngay
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Khối hiển thị kết quả tra cứu Ajax (không reload trang) -->
+<section id="lookupResultWrapper" class="cfi-card d-none mb-4">
+    <div class="cfi-card-header d-flex justify-content-between align-items-center">
+        <h3 class="cfi-section-title">
+            <span class="cfi-section-icon">📋</span>
+            <span>Kết quả tra cứu</span>
+        </h3>
+        <span id="lookupStatusBadge" class="badge-soft-success">Đã tìm thấy</span>
+    </div>
+    <div id="lookupResultBody" class="p-4">
+        <!-- Nội dung kết quả được render tự động qua Ajax -->
+    </div>
+</section>

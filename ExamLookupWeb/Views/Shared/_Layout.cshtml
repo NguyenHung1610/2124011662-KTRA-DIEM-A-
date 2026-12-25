@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Cổng tra cứu CFI HUMG</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-md cfi-navbar">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" asp-controller="Home" asp-action="Index">
+                    <span class="cfi-logo-circle">CFI</span>
+                    <div class="d-flex flex-column">
+                        <span class="cfi-brand-title">CFI - HUMG</span>
+                        <span class="cfi-brand-sub">Cổng tra cứu chuẩn đầu ra CNTT</span>
+                    </div>
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#cfiNavbarContent"
+                        aria-controls="cfiNavbarContent" aria-expanded="false" aria-label="Mở menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="cfiNavbarContent">
+                    <ul class="navbar-nav me-auto ms-md-4 mb-2 mb-md-0">
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-dark px-3" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold text-primary px-3" asp-controller="Admin" asp-action="Index">Quản trị kỳ thi</a>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-2">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <span class="small text-muted d-none d-lg-inline me-2">
+                                Xin chào, <strong class="text-dark">@User.Identity.Name</strong>
+                            </span>
+                            <a class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold" asp-controller="Admin" asp-action="Index">
+                                Bảng điều khiển
+                            </a>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold">
+                                    Đăng xuất
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-cfi-login" asp-controller="Account" asp-action="Login">
+                                Đăng nhập
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="py-4">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="cfi-footer">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <div class="fw-semibold text-secondary">&copy; 2026 CFI - HUMG</div>
+            <div class="small text-muted">Trung tâm Ngoại ngữ - Tin học | Hệ thống tra cứu kết quả thi Chuẩn đầu ra CNTT</div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

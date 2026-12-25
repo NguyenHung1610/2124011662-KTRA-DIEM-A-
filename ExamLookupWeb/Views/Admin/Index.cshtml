@@ -1,0 +1,227 @@
+@model IEnumerable<ExamLookupWeb.Models.StudentExamRecord>
+@{
+    ViewData["Title"] = "Quản lý Kết quả & Lịch thi";
+    var examTypes = ViewBag.ExamTypes as List<string> ?? ExamLookupWeb.Models.ExamCatalog.ExamTypes;
+    var currentSearch = ViewBag.Search as string;
+    var selectedExamType = ViewBag.SelectedExamType as string;
+    var list = Model.ToList();
+    var totalCount = list.Count;
+    var passedCount = list.Count(x => x.HasResult && x.IsPassed);
+    var pendingCount = list.Count(x => !x.HasResult);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Quản lý Kết quả & Lịch thi Sinh viên</h3>
+        <p class="text-muted small mb-0">Thêm mới, cập nhật điểm chuẩn đầu ra CNTT và quản lý danh sách lịch thi</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold">
+            Xem Cổng tra cứu
+        </a>
+        <a asp-controller="Admin" asp-action="Create" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm">
+            + Thêm bản ghi mới
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm" role="alert">
+        <strong>Thành công!</strong> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm" role="alert">
+        <strong>Thông báo:</strong> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+<!-- Thống kê nhanh -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="cfi-card p-3 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold">Tổng số bản ghi hiển thị</div>
+                <div class="fs-3 fw-bold text-primary">@totalCount</div>
+            </div>
+            <span class="cfi-section-icon fs-5" style="width:46px;height:46px;">👨‍🎓</span>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="cfi-card p-3 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold">Số thí sinh Đạt chuẩn</div>
+                <div class="fs-3 fw-bold text-success">@passedCount</div>
+            </div>
+            <span class="cfi-section-icon fs-5" style="width:46px;height:46px;background:#dcfce7;color:#15803d;">✓</span>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="cfi-card p-3 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold">Chờ thi / Chưa có điểm</div>
+                <div class="fs-3 fw-bold text-warning">@pendingCount</div>
+            </div>
+            <span class="cfi-section-icon fs-5" style="width:46px;height:46px;background:#fef3c7;color:#b45309;">⏳</span>
+        </div>
+    </div>
+</div>
+
+<!-- Bộ lọc tìm kiếm -->
+<div class="cfi-card p-3 mb-4">
+    <form asp-controller="Admin" asp-action="Index" method="get" class="row g-2 align-items-end">
+        <div class="col-12 col-md-5">
+            <label class="form-label cfi-label mb-1">Tìm kiếm Mã sinh viên / Họ tên / Lớp</label>
+            <input type="text" name="search" value="@currentSearch" class="form-control cfi-input"
+                   placeholder="Nhập mã SV hoặc họ tên cần tìm..." />
+        </div>
+        <div class="col-12 col-md-4">
+            <label class="form-label cfi-label mb-1">Lọc theo Loại kỳ thi</label>
+            <select name="examType" class="form-select cfi-select">
+                <option value="">-- Tất cả kỳ thi --</option>
+                @foreach (var type in examTypes)
+                {
+                    if (selectedExamType == type)
+                    {
+                        <option value="@type" selected>@type</option>
+                    }
+                    else
+                    {
+                        <option value="@type">@type</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-12 col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary rounded-3 px-3 py-2 fw-semibold flex-grow-1">Tìm kiếm</button>
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-light border rounded-3 px-3 py-2">Đặt lại</a>
+        </div>
+    </form>
+</div>
+
+<!-- Bảng danh sách -->
+<div class="cfi-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Mã SV</th>
+                    <th>Họ và tên</th>
+                    <th>Ngày sinh</th>
+                    <th>Lớp / Kỳ thi</th>
+                    <th>Lịch thi (Ngày / Phòng / SBD)</th>
+                    <th class="text-center">LT</th>
+                    <th class="text-center">TH</th>
+                    <th class="text-center">Tổng</th>
+                    <th class="text-center">Kết quả</th>
+                    <th class="text-end pe-3">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!list.Any())
+                {
+                    <tr>
+                        <td colspan="10" class="text-center py-5 text-muted">
+                            Không tìm thấy bản ghi sinh viên nào phù hợp với điều kiện lọc.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in list)
+                    {
+                        <tr>
+                            <td class="ps-3 fw-bold text-primary">@item.StudentCode</td>
+                            <td class="fw-semibold">@item.FullName</td>
+                            <td>@item.DateOfBirth.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <div class="fw-semibold small">@item.ClassName</div>
+                                <div class="text-muted small">@item.ExamType</div>
+                            </td>
+                            <td>
+                                <div class="small fw-semibold">@item.ExamDate.ToString("dd/MM/yyyy") - @item.ExamShift</div>
+                                <div class="small text-muted">@item.ExamRoom | SBD: <strong>@item.CandidateNumber</strong></div>
+                            </td>
+                            <td class="text-center">@(item.HasResult ? item.TheoryScore?.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "-")</td>
+                            <td class="text-center">@(item.HasResult ? item.PracticeScore?.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "-")</td>
+                            <td class="text-center fw-bold">@(item.HasResult ? item.TotalScore?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "-")</td>
+                            <td class="text-center">
+                                @if (!item.HasResult)
+                                {
+                                    <span class="badge-soft-warning small">Chờ điểm</span>
+                                }
+                                else if (item.IsPassed)
+                                {
+                                    <span class="badge-soft-success small">Đạt</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-soft-danger small">Chưa đạt</span>
+                                }
+                            </td>
+                            <td class="text-end pe-3">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-controller="Admin" asp-action="Edit" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                        Sửa
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteConfirmModal"
+                                            data-record-id="@item.Id"
+                                            data-student-name="@item.FullName (@item.StudentCode)">
+                                        Xóa
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal xác nhận xóa -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold text-danger" id="deleteConfirmModalLabel">Xác nhận xóa bản ghi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc chắn muốn xóa dữ liệu lịch thi & kết quả thi của sinh viên <strong id="deleteStudentInfo"></strong> không? Hành động này không thể hoàn tác.
+            </div>
+            <div class="modal-footer border-top-0 pt-0">
+                <button type="button" class="btn btn-light border rounded-pill px-3" data-bs-dismiss="modal">Hủy bỏ</button>
+                <form id="deleteRecordForm" asp-controller="Admin" asp-action="Delete" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteRecordId" />
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-semibold">Xác nhận xóa</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const deleteModal = document.getElementById('deleteConfirmModal');
+        if (deleteModal) {
+            deleteModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const recordId = button.getAttribute('data-record-id');
+                const studentName = button.getAttribute('data-student-name');
+                document.getElementById('deleteRecordId').value = recordId;
+                document.getElementById('deleteStudentInfo').textContent = studentName;
+            });
+        }
+    </script>
+}
